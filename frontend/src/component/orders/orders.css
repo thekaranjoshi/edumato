@@ -1,0 +1,69 @@
+.booking-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.booking-summary img {
+    width: 100%;
+    max-height: 240px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+}
+
+.booking-table {
+    --bs-table-bg: var(--surface);
+}
+
+.booking-table th {
+    background: var(--page);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.booking-table th,
+.booking-table td {
+    padding: 14px 18px;
+}
+
+@media (max-width: 991px) {
+    /* restaurant picture beside the text, so the form stays near the top */
+    .booking-summary {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .booking-summary img {
+        width: 84px;
+        height: 84px;
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    /* each booking becomes its own block */
+    .booking-table thead {
+        display: none;
+    }
+
+    .booking-table tr {
+        display: block;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .booking-table td {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 4px 16px;
+        border: none;
+        text-align: right;
+    }
+
+    .booking-table td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        text-align: left;
+    }
+}

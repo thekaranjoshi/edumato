@@ -1,9 +1,16 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../../api';
-import '../login/login.css';
+import AuthCard from '../login/authCard';
 
 const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const fields = [
+    { name: 'fullName', label: 'Full Name', type: 'text', autoComplete: 'name', maxLength: 60 },
+    { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
+    { name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password',
+        hint: 'Password must be eight characters in length.' }
+];
 
 const Register = () => {
     const navigate = useNavigate();
@@ -28,7 +35,7 @@ const Register = () => {
         setBusy(true);
         try {
             await api.register({ name: form.fullName, email: form.email, password: form.password });
-            navigate('/login');
+            navigate('/login', { state: { registered: true } });
         } catch (err) {
             setBusy(false);
             setErrors({ form: err.message });
@@ -36,41 +43,25 @@ const Register = () => {
     };
 
     return (
-        <div className="wrapper">
-            <div className="form-wrapper">
-                <h2>Create Account</h2>
-                <form onSubmit={handleSubmit} noValidate>
-                    <div className="fullName">
-                        <label htmlFor="fullName">Full Name</label>
-                        <input id="fullName" type="text" name="fullName" autoComplete="name" maxLength="60"
-                            value={form.fullName} onChange={handleChange} />
-                        {errors.fullName && <span className="error">{errors.fullName}</span>}
+        <AuthCard title="Create Account">
+            <form onSubmit={handleSubmit} noValidate>
+                {fields.map(({ name, label, hint, ...input }) => (
+                    <div className="mb-3" key={name}>
+                        <label className="form-label" htmlFor={name}>{label}</label>
+                        <input id={name} name={name} {...input}
+                            className={`form-control ${errors[name] ? 'is-invalid' : ''}`} aria-invalid={!!errors[name]}
+                            value={form[name]} onChange={handleChange} />
+                        {errors[name] && <div className="invalid-feedback">{errors[name]}</div>}
+                        {hint && !errors[name] && <div className="form-text">{hint}</div>}
                     </div>
-                    <div className="email">
-                        <label htmlFor="email">Email</label>
-                        <input id="email" type="email" name="email" autoComplete="email"
-                            value={form.email} onChange={handleChange} />
-                        {errors.email && <span className="error">{errors.email}</span>}
-                    </div>
-                    <div className="password">
-                        <label htmlFor="password">Password</label>
-                        <input id="password" type="password" name="password" autoComplete="new-password"
-                            value={form.password} onChange={handleChange} />
-                        {errors.password && <span className="error">{errors.password}</span>}
-                    </div>
-                    <div className="info">
-                        <small>Password must be eight characters in length.</small>
-                    </div>
-                    {errors.form && <div className="error" role="alert">{errors.form}</div>}
-                    <div className="submit">
-                        <button type="submit" disabled={busy}>Create</button>
-                    </div>
-                    <h5>
-                        <Link to="/login">Already have an account?</Link>
-                    </h5>
-                </form>
-            </div>
-        </div>
+                ))}
+                {errors.form && <div className="alert alert-danger" role="alert">{errors.form}</div>}
+                <button type="submit" className="btn btn-brand btn-lg w-100" disabled={busy}>Create</button>
+            </form>
+            <p className="text-center mt-3 mb-0">
+                <Link to="/login">Already have an account?</Link>
+            </p>
+        </AuthCard>
     );
 };
 

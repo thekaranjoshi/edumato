@@ -1,51 +1,126 @@
+.filters {
+    padding: 20px;
+}
+
+.filter-group {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.filter-group legend {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.filter-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.filter-option .form-check-input {
+    margin: 0;
+}
+
+.filter-option:hover,
+.filter-option:has(:checked) {
+    background: var(--brand-soft);
+}
+
+@media (min-width: 576px) and (max-width: 991px) {
+    .filters:not(.d-none) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 24px;
+        align-items: start;
+    }
+}
+
 .listing {
-    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
-.main-heading {
-    color: #192f60;
-    margin: 2%;
-}
-
-.Item {
-    max-width: 875px;
+.rest-card {
+    position: relative; /* for the stretched link */
+    display: flex;
+    gap: 20px;
     padding: 16px;
-    box-shadow: 0 3px 6px 0 rgba(0, 0, 0, 0.16);
-    background-color: #ffffff;
-    margin-bottom: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
 }
 
-.Image {
-    width: clamp(80px, 22vw, 120px);
-    height: clamp(80px, 22vw, 120px);
-    border-radius: 23px;
+.rest-card:focus-within {
+    border-color: var(--brand);
+}
+
+.rest-card-image {
+    width: 172px;
+    height: 172px;
+    border-radius: var(--radius-sm);
     object-fit: cover;
     flex-shrink: 0;
 }
 
+.rest-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+}
+
+.rest-card h2 {
+    font-size: var(--subtitle);
+    margin: 0;
+}
+
 .rest_name {
-    font-size: 24px;
+    color: var(--ink);
+}
+
+.rest-card:hover .rest_name {
+    color: var(--brand);
+}
+
+.rest-card-place {
     font-weight: 600;
-    color: #192f60;
 }
 
-.city_name {
-    font-size: 16px;
-    font-weight: 500;
-    color: #192f60;
+.rest-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
 }
 
-.address-text {
-    font-size: 15px;
-    color: #636f88;
+.rest-card-foot strong {
+    color: var(--ink);
 }
 
-.CUISINES-COST-FOR-TWO {
-    font-size: 16px;
-    color: #636f88;
+.rest-card-more {
+    color: var(--brand);
+    font-weight: 600;
 }
 
-.Bakery-700 {
-    font-size: 16px;
-    color: #192f60;
+@media (max-width: 575px) {
+    .rest-card {
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .rest-card-image {
+        width: 100%;
+    }
 }

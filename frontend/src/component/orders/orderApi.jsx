@@ -6,7 +6,7 @@ import OrderView from './orderDisplay';
 
 const Booking = () => {
     const navigate = useNavigate();
-    const [booking, setBooking] = useState([]);
+    const [booking, setBooking] = useState(null);
     const [error, setError] = useState('');
 
     useEffect(() => {
@@ -18,13 +18,9 @@ const Booking = () => {
     }, [navigate]);
 
     if (!getToken()) return <Navigate to="/login" replace />;
+    if (error) return <div className="alert alert-danger">{error}</div>;
 
-    return (
-        <div>
-            {error && <div className="alert alert-danger">{error}</div>}
-            <OrderView orderdata={booking} />
-        </div>
-    );
+    return <OrderView orderdata={booking} />;
 };
 
 export default Booking;

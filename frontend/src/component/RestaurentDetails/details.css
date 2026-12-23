@@ -1,7 +1,113 @@
+.details-carousel .carousel-inner {
+    border-radius: var(--radius);
+    background: #231a2e;
+}
+
+.details-carousel .carousel-item {
+    overflow: hidden;
+}
+
+.details-carousel .carousel-item::before {
+    content: "";
+    position: absolute;
+    inset: -30px;
+    background: var(--slide) center / cover;
+    filter: blur(22px) brightness(.6);
+}
+
 .details-carousel img {
+    position: relative;
     display: block;
     width: 100%;
-    height: clamp(200px, 45vw, 400px);
+    height: clamp(220px, 40vw, 380px);
     object-fit: contain;
-    background-color: #231a2e;
+}
+
+.details-tabs .react-tabs__tab-list {
+    border-bottom-color: var(--line);
+    margin-bottom: 20px;
+}
+
+.details-tabs .react-tabs__tab {
+    padding: 8px 18px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.details-tabs .react-tabs__tab--selected {
+    border-bottom-color: var(--brand);
+    color: var(--brand);
+    background: transparent;
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 10px 24px;
+    margin: 0;
+}
+
+.facts dt {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.booking-cost {
+    margin-bottom: 16px;
+}
+
+.booking-price {
+    font-size: var(--title);
+    font-weight: 800;
+}
+
+@media (min-width: 992px) {
+    .booking-box {
+        position: sticky;
+        top: 88px;
+    }
+}
+
+/* on phones and tablets the booking button stays reachable at the bottom of the screen */
+@media (max-width: 991px) {
+    .booking-col {
+        position: sticky;
+        bottom: 0;
+        z-index: 10;
+        padding-bottom: 8px;
+    }
+
+    .booking-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 16px;
+        box-shadow: var(--shadow-hover);
+    }
+
+    .booking-cost {
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .booking-price {
+        font-size: var(--subtitle);
+    }
+
+    .booking-box .btn {
+        width: auto !important;
+    }
+
+    .booking-box p {
+        display: none;
+    }
 }

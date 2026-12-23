@@ -1,52 +1,42 @@
-.quickSearchContainer {
-    margin: 50px 0 30px;
+.quick-searches {
+    margin-top: 40px;
 }
 
-.quickSearchHeading {
-    color: #192f60;
-    font-size: 30px;
-    font-weight: bold;
-    margin-bottom: 4px;
+.quick-heading {
+    font-size: var(--title);
+    margin-bottom: 2px;
 }
 
-.quickSearchSubHeading {
-    color: gray;
-    font-size: 20px;
-}
-
-.tilecontainer {
+.meal-card {
     display: flex;
-    height: 150px;
+    height: 100%;
+    min-height: 128px;
     overflow: hidden;
-    background-color: #ffffff;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
-    text-decoration: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
 }
 
-.tileComponent1 {
-    width: 45%;
+.meal-card img {
+    width: 38%;
+    object-fit: cover;
 }
 
-.tileComponent2 {
-    width: 55%;
-    padding: 0 10px;
+.meal-card-body {
+    flex: 1;
+    align-self: center;
+    padding: 12px 16px;
 }
 
-.componentHeading {
-    color: #192f60;
-    font-size: 20px;
-    font-weight: bold;
-    margin-top: 22px;
+.meal-card h3 {
+    font-size: var(--text-lg);
+    margin-bottom: 4px;
     text-transform: capitalize;
 }
 
-.componentSubHeading {
-    color: gray;
-    font-size: 15px;
-}
-
-.blockimage {
-    height: 150px;
-    width: 100%;
-    object-fit: cover;
+.meal-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
 }

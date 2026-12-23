@@ -6,7 +6,7 @@ A restaurant finder and table booking web app built with the MERN stack (MongoDB
 
 The demo runs entirely in your browser: GitHub Pages cannot host a backend, so an in-browser mock API stores accounts and bookings in `localStorage`. Use the **Use demo account** button on the login page, or register your own. Please do not enter real personal details.
 
-> I built this in 2020 by following a course project during my Edureka full-stack internship, and also submitted it as my 7th-semester college minor project. Updated in 2026 with AI assistance (Claude) for security fixes, dependency upgrades and a demo mode.
+> I built this in 2020 by following a course project during my Edureka full-stack internship, and also submitted it as my 7th-semester college minor project. Updated in 2026 with AI assistance (Claude) for security fixes, dependency upgrades, a demo mode and a visual design refresh.
 
 All restaurants, addresses and phone numbers in the sample data are fictional.
 
@@ -24,9 +24,11 @@ All restaurants, addresses and phone numbers in the sample data are fictional.
 | --- | --- |
 | ![Login page](docs/screenshots/login.png) | ![Booking list](docs/screenshots/orders.png) |
 
-| Mobile home | Mobile listing |
-| --- | --- |
-| <img src="docs/screenshots/mobile-home.png" alt="Home on a phone" width="260"> | <img src="docs/screenshots/mobile-listing.png" alt="Listing on a phone" width="260"> |
+### On a phone
+
+| Home | Listing | Details | Bookings |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/mobile-home.png" alt="Home on a phone" width="190"> | <img src="docs/screenshots/mobile-listing.png" alt="Listing on a phone" width="190"> | <img src="docs/screenshots/mobile-details.png" alt="Restaurant details on a phone" width="190"> | <img src="docs/screenshots/mobile-bookings.png" alt="Booking list on a phone" width="190"> |
 
 ## Features
 
@@ -35,10 +37,11 @@ All restaurants, addresses and phone numbers in the sample data are fictional.
 - Filter the listing by cuisine and cost for two, together or separately
 - Restaurant details with picture carousel, overview and contact tabs
 - Register, log in, view profile, log out
-- Book a table for 1 to 4 people ("Place Order" button) and see your bookings
+- Book a table for 1 to 4 people and see your bookings
+- Responsive layout for phones, tablets and desktops
 - Admin page to add a city; admin-only API to add restaurants
 
-There is no menu, cart or payment: an "order" here is a booking.
+There is no menu, cart or payment: this is table booking, not food ordering.
 
 ## Tech stack
 

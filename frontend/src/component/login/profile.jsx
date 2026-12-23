@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useNavigate } from 'react-router';
 import { api } from '../../api';
 import { endSession, getToken } from '../../session';
+import { Loading } from '../common/states';
 
 const Profile = () => {
     const navigate = useNavigate();
@@ -24,20 +25,31 @@ const Profile = () => {
     };
 
     return (
-        <div className="panel panel-primary">
-            <div className="panel-heading">
-                <h3>User Profile</h3>
+        <div className="mx-auto" style={{ maxWidth: 560 }}>
+            <div className="page-head">
+                <h1 className="page-title">User Profile</h1>
             </div>
-            <div className="panel-body">
+            <div className="card-surface">
                 {error && <div className="alert alert-danger">{error}</div>}
+                {!user && !error && <Loading />}
                 {user && (
                     <>
-                        <h2>Hi {user.name}</h2>
-                        <h5>Your Email id is {user.email}</h5>
-                        <h5>Your Role is {user.role}</h5>
+                        <div className="d-flex align-items-center gap-3 mb-4">
+                            <span className="avatar avatar-lg" aria-hidden="true">{user.name.charAt(0)}</span>
+                            <h2 className="h4 mb-0 text-break">Hi {user.name}</h2>
+                        </div>
+                        <dl className="mb-4">
+                            <dt className="muted fw-normal">Email</dt>
+                            <dd className="text-break">{user.email}</dd>
+                            <dt className="muted fw-normal">Role</dt>
+                            <dd className="mb-0">{user.role}</dd>
+                        </dl>
                     </>
                 )}
-                <button type="button" className="btn btn-danger mt-3" onClick={handleLogout}>LogOut</button>
+                <div className="d-flex flex-wrap gap-2">
+                    <Link to="/vieworder" className="btn btn-brand">My bookings</Link>
+                    <button type="button" className="btn btn-outline-secondary" onClick={handleLogout}>LogOut</button>
+                </div>
             </div>
         </div>
     );

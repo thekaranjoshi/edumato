@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import 'react-tabs/style/react-tabs.css';
 import { api } from '../../api';
 import { asset } from '../../asset';
 import { getToken } from '../../session';
+import { EmptyState, Loading } from '../common/states';
 import './details.css';
 
 const Carousel = ({ images }) => {
@@ -21,7 +22,9 @@ const Carousel = ({ images }) => {
             </div>
             <div className="carousel-inner">
                 {images.map((src, i) => (
-                    <div className={`carousel-item ${i === index ? 'active' : ''}`} key={src}>
+                    // the blurred copy behind the picture fills the sides of the wide frame
+                    <div className={`carousel-item ${i === index ? 'active' : ''}`} key={src}
+                        style={{ '--slide': `url(${src})` }}>
                         <img src={src} alt="" />
                     </div>
                 ))}
@@ -55,47 +58,72 @@ const RestaurentDetails = () => {
 
     const onClick = () => navigate(getToken() ? `/order/${id}` : '/login');
 
-    if (rest === undefined) {
-        return <div className="text-center p-5"><img src={asset('images/loader.svg')} alt="Loading" /></div>;
-    }
+    if (rest === undefined) return <Loading label="Loading restaurant" />;
     if (rest === null) {
-        return <div className="alert alert-warning">{error || 'Restaurant not found'}</div>;
+        return (
+            <EmptyState title={error || 'Restaurant not found'}>
+                <Link to="/" className="btn btn-brand">Back to home</Link>
+            </EmptyState>
+        );
     }
 
     return (
-        <div className="panel panel-primary">
-            <div className="panel-heading">
-                <h2>{rest.name}</h2>
-            </div>
-            <div className="panel-body">
-                <Carousel key={rest._id}
-                    images={[rest.thumb, 'images/gallery/interior.svg', 'images/gallery/table.svg'].map(asset)} />
-                <h3 className="mt-3">{rest.name}</h3>
-                <h5>{rest.locality}</h5>
-                <h5>{rest.address}</h5>
-                <Tabs className="mt-3">
-                    <TabList>
-                        <Tab>Overview</Tab>
-                        <Tab>Contact</Tab>
-                    </TabList>
-                    <TabPanel>
-                        <div>About This Place</div>
-                        <br />
-                        <div>Cuisine</div>
-                        <div>{rest.cuisine.map((c) => c.name).join(' | ')}</div>
-                        <div>Cost For 2 : Rs. {rest.cost}</div>
-                    </TabPanel>
-                    <TabPanel>
-                        <div>Contact</div>
-                        <br />
-                        <div>Phone</div>
-                        <div>{rest.contact_number}</div>
-                        <div>Locality : {rest.locality}</div>
-                    </TabPanel>
-                </Tabs>
-                <div className="mt-4">
-                    <button type="button" className="btn btn-danger btn-lg me-2" onClick={onBack}>Back</button>
-                    <button type="button" className="btn btn-success btn-lg" onClick={onClick}>Place Order</button>
+        <div>
+            <button type="button" className="btn btn-link px-0 mb-2" onClick={onBack}>&larr; Back</button>
+            <Carousel key={rest._id}
+                images={[rest.thumb, 'images/gallery/interior.svg', 'images/gallery/table.svg'].map(asset)} />
+
+            <div className="row g-4 mt-0">
+                <div className="col-lg-8">
+                    <h1 className="page-title">{rest.name}</h1>
+                    <p className="muted mb-2">{rest.locality}, {rest.city_name}</p>
+                    <ul className="tags mb-4" aria-label="Cuisine">
+                        {rest.cuisine.map((c) => <li key={c.cuisine}>{c.name}</li>)}
+                    </ul>
+
+                    <div className="card-surface details-tabs">
+                        <Tabs>
+                            <TabList>
+                                <Tab>Overview</Tab>
+                                <Tab>Contact</Tab>
+                            </TabList>
+                            <TabPanel>
+                                <h2 className="card-title-sm">About This Place</h2>
+                                <dl className="facts">
+                                    <dt>Cuisine</dt>
+                                    <dd>{rest.cuisine.map((c) => c.name).join(', ')}</dd>
+                                    <dt>Meals</dt>
+                                    <dd className="text-capitalize">{rest.type.map((t) => t.name).join(', ')}</dd>
+                                    <dt>Cost for two</dt>
+                                    <dd>Rs. {rest.cost}</dd>
+                                </dl>
+                            </TabPanel>
+                            <TabPanel>
+                                <h2 className="card-title-sm">Contact</h2>
+                                <dl className="facts">
+                                    <dt>Phone</dt>
+                                    <dd>{rest.contact_number}</dd>
+                                    <dt>Address</dt>
+                                    <dd>{rest.address}</dd>
+                                    <dt>Locality</dt>
+                                    <dd>{rest.locality}</dd>
+                                </dl>
+                            </TabPanel>
+                        </Tabs>
+                    </div>
+                </div>
+
+                <div className="col-lg-4 booking-col">
+                    <div className="card-surface booking-box">
+                        <div className="booking-cost">
+                            <div className="muted">Cost for two</div>
+                            <div className="booking-price">Rs {rest.cost}</div>
+                        </div>
+                        <button type="button" className="btn btn-brand btn-lg w-100" onClick={onClick}>Book a table</button>
+                        <p className="muted small text-center mt-2 mb-0">
+                            {getToken() ? 'For 1 to 4 people' : 'You will be asked to log in first'}
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>

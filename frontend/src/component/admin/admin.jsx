@@ -30,20 +30,23 @@ const Admin = () => {
     };
 
     return (
-        <div className="panel panel-primary">
-            <div className="panel-heading">
-                <h4>Add City</h4>
+        <div className="mx-auto" style={{ maxWidth: 640 }}>
+            <div className="page-head">
+                <h1 className="page-title">Add City</h1>
+                <span className="muted">Admin</span>
             </div>
-            <form className="panel-body" onSubmit={handleSubmit}>
-                {fields.map(([name, label]) => (
-                    <div className="form-group" key={name}>
-                        <label className="form-label" htmlFor={name}>{label}</label>
-                        <input id={name} type="text" name={name} required className="form-control"
-                            value={city[name]} onChange={handleChange} />
-                    </div>
-                ))}
-                {status && <div className={`alert alert-${status.type}`}>{status.text}</div>}
-                <button type="submit" className="btn btn-success">Submit</button>
+            <form className="card-surface" onSubmit={handleSubmit}>
+                <div className="row g-3">
+                    {fields.map(([name, label]) => (
+                        <div className="col-sm-6" key={name}>
+                            <label className="form-label" htmlFor={name}>{label}</label>
+                            <input id={name} type="text" name={name} required className="form-control"
+                                value={city[name]} onChange={handleChange} />
+                        </div>
+                    ))}
+                </div>
+                {status && <div className={`alert alert-${status.type} mt-3 mb-0`} role="status">{status.text}</div>}
+                <button type="submit" className="btn btn-brand mt-4">Submit</button>
             </form>
         </div>
     );

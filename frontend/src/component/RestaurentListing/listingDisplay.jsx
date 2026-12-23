@@ -1,36 +1,39 @@
 import React from 'react';
 import { Link } from 'react-router';
 import { asset } from '../../asset';
-import './listing.css';
+import { EmptyState, Loading } from '../common/states';
 
-const ListingDisplay = ({ restdata }) => {
-    if (!restdata) {
-        return <div className="text-center p-5"><img src={asset('images/loader.svg')} alt="Loading" /></div>;
-    }
+const ListingDisplay = ({ restdata, onClear }) => {
+    if (!restdata) return <Loading label="Loading restaurants" />;
+
     if (restdata.length === 0) {
-        return <h3 className="text-center main-heading">No Data For This Filter</h3>;
+        return (
+            <EmptyState title="No Data For This Filter" text="Try a different cuisine or price range.">
+                {onClear && <button type="button" className="btn btn-brand" onClick={onClear}>Clear filters</button>}
+            </EmptyState>
+        );
     }
+
     return (
         <div className="listing">
             {restdata.map((item) => (
-                <div className="Item" key={item._id}>
-                    <div className="d-flex gap-3">
-                        <img className="Image" src={asset(item.thumb)} alt="" />
-                        <div>
-                            <Link to={`/rest/${item._id}`} className="rest_name">{item.name}</Link>
-                            <div className="city_name">{item.city_name}</div>
-                            <div className="address-text">{item.locality}</div>
-                            <div className="address-text">{item.address}</div>
+                <article className="rest-card hover-lift" key={item._id}>
+                    <img className="rest-card-image" src={asset(item.thumb)} alt="" />
+                    <div className="rest-card-body">
+                        <h2>
+                            <Link to={`/rest/${item._id}`} className="rest_name stretched-link">{item.name}</Link>
+                        </h2>
+                        <div className="rest-card-place">{item.locality}, {item.city_name}</div>
+                        <div className="muted small">{item.address}</div>
+                        <ul className="tags" aria-label="Cuisine">
+                            {item.cuisine.map((c) => <li key={c.cuisine}>{c.name}</li>)}
+                        </ul>
+                        <div className="rest-card-foot">
+                            <span className="muted">Cost for two <strong>Rs {item.cost}</strong></span>
+                            <span className="rest-card-more" aria-hidden="true">View details &rarr;</span>
                         </div>
                     </div>
-                    <hr />
-                    <div className="row">
-                        <div className="col-5 col-md-3 CUISINES-COST-FOR-TWO">Cuisine Type</div>
-                        <div className="col-7 col-md-9 Bakery-700">{item.cuisine.map((c) => c.name).join(', ')}</div>
-                        <div className="col-5 col-md-3 CUISINES-COST-FOR-TWO">Cost For Two</div>
-                        <div className="col-7 col-md-9 Bakery-700">Rs {item.cost}</div>
-                    </div>
-                </div>
+                </article>
             ))}
         </div>
     );

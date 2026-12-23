@@ -6,11 +6,11 @@ const cuisines = [
 ];
 
 const CuisineFilter = ({ value, onChange }) => (
-    <fieldset>
-        <legend className="fs-6 text-center border-bottom pb-2">Cuisine</legend>
+    <fieldset className="filter-group">
+        <legend>Cuisine</legend>
         {cuisines.map(([id, label]) => (
-            <label className="d-block" key={label}>
-                <input type="radio" className="form-check-input me-2" name="cuisine"
+            <label className="filter-option" key={label}>
+                <input type="radio" className="form-check-input" name="cuisine"
                     checked={value === id} onChange={() => onChange(id)} />
                 {label}
             </label>
