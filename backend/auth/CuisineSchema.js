@@ -1,9 +1,9 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
-var CuisineSchema = new mongoose.Schema({
-    name:String,
-    cuisine:Number
-})
+const CuisineSchema = new mongoose.Schema({
+    _id: Number,
+    name: String,
+    cuisine: Number
+}, { versionKey: false });
 
-mongoose.model('cuisine',CuisineSchema)
-module.exports = mongoose.model('cuisine')
+module.exports = mongoose.model('cuisine', CuisineSchema, 'cuisine');

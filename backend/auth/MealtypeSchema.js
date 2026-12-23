@@ -1,9 +1,9 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
-var MealtypeSchema = new mongoose.Schema({
-    name:String,
-    mealtype:Number
-})
+const MealtypeSchema = new mongoose.Schema({
+    _id: Number,
+    name: String,
+    mealtype: Number
+}, { versionKey: false });
 
-mongoose.model('mealtype',MealtypeSchema)
-module.exports = mongoose.model('mealtype')
+module.exports = mongoose.model('mealtype', MealtypeSchema, 'mealtype');

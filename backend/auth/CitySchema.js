@@ -1,12 +1,12 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
-var CitySchema = new mongoose.Schema({
-    name:String,
-    city_name:String,
-    city:String,
-    area:String,
-    country_name:String
-})
+const CitySchema = new mongoose.Schema({
+    _id: Number,
+    name: String,
+    city_name: String,
+    city: Number,
+    area: Number,
+    country_name: String
+}, { versionKey: false });
 
-mongoose.model('city',CitySchema)
-module.exports = mongoose.model('city')
+module.exports = mongoose.model('city', CitySchema, 'city');

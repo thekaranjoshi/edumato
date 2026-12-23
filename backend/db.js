@@ -1,2 +1,3 @@
-var mongoose = require('mongoose');
-mongoose.connect('mongodb://localhost:27017/edumato')
+const mongoose = require('mongoose');
+
+module.exports = (uri) => mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 });

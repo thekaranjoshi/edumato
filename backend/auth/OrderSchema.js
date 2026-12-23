@@ -1,13 +1,15 @@
-var mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
-var OrderSchema = new mongoose.Schema({
-    _id:Number,
-    rest_id:String,
-    name:String,
-    phone:Number,
-    address:String,
-    person:Number
-})
+const OrderSchema = new mongoose.Schema({
+    _id: Number,
+    userId: { type: String, index: true },
+    rest_id: String,
+    rest_name: String,
+    name: String,
+    phone: String,
+    address: String,
+    person: Number,
+    status: { type: String, default: 'Placed' }
+}, { versionKey: false, timestamps: true });
 
-mongoose.model('orders',OrderSchema)
-module.exports = mongoose.model('orders')
+module.exports = mongoose.model('orders', OrderSchema, 'orders');
