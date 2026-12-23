@@ -28,6 +28,9 @@ jobs:
         working-directory: frontend
       - run: npm run build:demo
         working-directory: frontend
+      # Pages has no rewrite rules: serving the app as 404.html lets inner links load on refresh.
+      - run: cp dist/index.html dist/404.html
+        working-directory: frontend
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
