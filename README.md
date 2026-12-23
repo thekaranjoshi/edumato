@@ -6,7 +6,7 @@ A restaurant finder and table booking web app built with the MERN stack (MongoDB
 
 The demo runs entirely in your browser: GitHub Pages cannot host a backend, so an in-browser mock API stores accounts and bookings in `localStorage`. Use the **Use demo account** button on the login page, or register your own. Please do not enter real personal details.
 
-> Originally built by me as a college minor project; updated in 2026 with AI assistance (Claude) for security fixes, dependency upgrades and a demo mode.
+> I built this in 2020 by following a course project during my Edureka full-stack internship, and also submitted it as my 7th-semester college minor project. Updated in 2026 with AI assistance (Claude) for security fixes, dependency upgrades and a demo mode.
 
 All restaurants, addresses and phone numbers in the sample data are fictional.
 
