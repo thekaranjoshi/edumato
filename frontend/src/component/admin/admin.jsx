@@ -1,118 +1,52 @@
-import React,{Component} from 'react';
-import {Link} from 'react-router-dom';
+import React, { useState } from 'react';
+import { Navigate } from 'react-router';
+import { api } from '../../api';
+import { getRole, getToken } from '../../session';
 
-const url = "http://localhost:8900/addcity";
+const fields = [
+    ['name', 'Name of the area'], ['city_name', 'City Name'], ['city', 'City code (number)'],
+    ['area', 'Area code (number)'], ['country_name', 'Country name']
+];
+const empty = Object.fromEntries(fields.map(([name]) => [name, '']));
 
-class Admin extends Component{
-    constructor(props){
-        super(props)
+const Admin = () => {
+    const [city, setCity] = useState(empty);
+    const [status, setStatus] = useState(null);
 
-        this.state={
-            restaurant:[{
-                name:'',
-                city_name:'',
-                city:'',
-                area:'',
-                locality:'',
-                thumb:'',
-                cost:'',
-                adress:'',
-                type:[{mealtype:'',name:''}],
-                cuisine:[{cuisine:'',name:''}]
-            }],
-            city:[{
-                name:'',
-                city_name:'',
-                city:'',
-                area:'',
-                country_name:''
-            }]
-        }
-    }
+    // convenience only: the server checks the admin role on every request
+    if (!getToken() || getRole() !== 'admin') return <Navigate to="/login" replace />;
 
-    handleChange = (event) => {
+    const handleChange = (event) => setCity({ ...city, [event.target.name]: event.target.value });
+
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        const { name, value } = event.target;
-
-        switch (name) {
-            case 'name': 
-                this.state.city.name=value
-                break;
-            case 'city_name': 
-                this.state.city.city_name=value
-                break;
-            case 'city': 
-                this.state.city.city=value
-                break;
-            case 'area': 
-                this.state.city.area=value
-                break;
-            case 'country_name': 
-                this.state.city.country_name=value
-                break;    
-            default:
-              break;
+        try {
+            await api.addCity({ ...city, city: Number(city.city), area: Number(city.area) });
+            setCity(empty);
+            setStatus({ type: 'success', text: 'City added' });
+        } catch (err) {
+            setStatus({ type: 'danger', text: err.message });
         }
-        
-    }
+    };
 
-    handleSubmitAddCity = () =>{
-        var data = {
-            "name":this.state.city.name,
-            "city_name":this.state.city.city_name,
-            "city":this.state.city.city,
-            "area":this.state.city.area,
-            "country_name":this.state.city.country_name
-        }
-
-        fetch(url,{
-            method:'POST',
-            headers:{
-                'Accept':'application/json',
-                'Content-Type':'application/json'
-            },
-            body:JSON.stringify(data)
-        })
-        .then((this.props.history.push('/admin')))
-    }
-
-    render = () => {
-        return(
-            <div className="container">   
-                <div className="panel panel-primary">
-                    <div className="panel-heading">
-                        <h4>Add City</h4>
-                    </div>
-                    <div className="panel-body">
-                        <div className="form-group">
-                            <label className="control-label">Name of the area</label>
-                            <input type="text" name="name" className="form-control" value={this.state.city.name} onChange={this.handleChange}/>
-                        </div>
-                        <div className="form-group">
-                            <label className="control-label">City Name</label>
-                            <input type="text" name="city_name" className="form-control" value={this.state.city.city_name} onChange={this.handleChange}/>
-                        </div>
-                        <div className="form-group">
-                            <label className="control-label">City code</label>
-                            <input type="text" name="city"  className="form-control" value={this.state.city.city} onChange={this.handleChange}/>
-                        </div>
-                        <div className="form-group">
-                            <label className="control-label">Area code</label>
-                            <input type="text" name="area"  className="form-control" value={this.state.city.area} onChange={this.handleChange}/>
-                        </div>
-                        <div className="form-group">
-                            <label className="control-label">Country name</label>
-                            <input type="text" name="country_name"  className="form-control" value={this.state.city.country_name}
-                            onChange={this.handleChange}/>
-                        </div>
-                        <Link className="btn btn-success" onClick={this.handleSubmitAddCity}>
-                            Submit
-                        </Link>
-                    </div>
-                </div>  
+    return (
+        <div className="panel panel-primary">
+            <div className="panel-heading">
+                <h4>Add City</h4>
             </div>
-        );
-    }
-}
+            <form className="panel-body" onSubmit={handleSubmit}>
+                {fields.map(([name, label]) => (
+                    <div className="form-group" key={name}>
+                        <label className="form-label" htmlFor={name}>{label}</label>
+                        <input id={name} type="text" name={name} required className="form-control"
+                            value={city[name]} onChange={handleChange} />
+                    </div>
+                ))}
+                {status && <div className={`alert alert-${status.type}`}>{status.text}</div>}
+                <button type="submit" className="btn btn-success">Submit</button>
+            </form>
+        </div>
+    );
+};
 
 export default Admin;

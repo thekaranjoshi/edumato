@@ -1,30 +1,15 @@
-import React,{Component} from 'react';
+import React, { useEffect, useState } from 'react';
+import { api } from '../../api';
 import QuickSearchDisplay from './quickSearchDisplay';
 
-const Murl="http://localhost:8900/mealtype"
+const QuickSearch = () => {
+    const [mealType, setMealType] = useState([]);
 
-class QuickSearch extends Component{
-    constructor(){
-        super()
+    useEffect(() => {
+        api.getMealTypes().then(setMealType).catch(() => setMealType([]));
+    }, []);
 
-        this.state={
-           mealType:''
-        }
-    }
+    return <QuickSearchDisplay mealData={mealType} />;
+};
 
-    render(){
-        return(
-            <QuickSearchDisplay mealData={this.state.mealType}/>
-        )
-    }
-
-    componentDidMount(){
-        fetch(Murl,{method:"GET"})
-        .then((res) => res.json())
-        .then((data) => {
-            this.setState({mealType:data})
-        })
-    }
-}
-
-export default QuickSearch
+export default QuickSearch;

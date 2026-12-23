@@ -1,19 +1,17 @@
 import React from 'react';
+import { useNavigate } from 'react-router';
 import Search from './search';
 import QuickSearch from './quicksearchApi';
 
-const Home = (props) => {
+const Home = () => {
+    const navigate = useNavigate();
 
-    const handleRestaurent = (data) => {
-        props.history.push(`/rest/${data}`)
-    }
-
-    return(
+    return (
         <div>
-            <Search restid={(data) => {handleRestaurent(data)}}/>
-            <QuickSearch/>
+            <Search restid={(id) => navigate(`/rest/${id}`)} />
+            <QuickSearch />
         </div>
-    )
-}
+    );
+};
 
-export default Home
+export default Home;

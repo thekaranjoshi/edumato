@@ -1,56 +1,52 @@
-
-.quickSearchContainer{
-    margin-left:115px;
-    margin-top:50px;
+.quickSearchContainer {
+    margin: 50px 0 30px;
 }
 
-.quickSearchHeading{
-    color:#192f60;
-    font-size:30px;
-    font-weight:bold;
-    font-family:Poppins;
-    line-height: .1;
+.quickSearchHeading {
+    color: #192f60;
+    font-size: 30px;
+    font-weight: bold;
+    margin-bottom: 4px;
 }
 
-.quickSearchSubHeading{
-    color:gray;
-    font-size:20px;
-    font-weight: normal;
-    font-family: Poppins;
+.quickSearchSubHeading {
+    color: gray;
+    font-size: 20px;
 }
 
-.tilecontainer{
-    height:150px;
-    background-color:#ffffff;
-    box-shadow: 6px 10px 15px black;
-    float:left;
-    margin-right:30px;
-    margin-bottom:30px;
+.tilecontainer {
+    display: flex;
+    height: 150px;
+    overflow: hidden;
+    background-color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+    text-decoration: none;
 }
 
-.tileComponent1{
-    width:50%;
-    float: left;
+.tileComponent1 {
+    width: 45%;
 }
 
-.tileComponent2{
-    width:50%;
-    float: left;
+.tileComponent2 {
+    width: 55%;
+    padding: 0 10px;
 }
 
-.componentHeading{
-    color:#192f60;
-    font-size:20px;
-    font-weight:bold;
-    margin-top:25px;
+.componentHeading {
+    color: #192f60;
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 22px;
+    text-transform: capitalize;
 }
 
-.componentSubHeading{
-    color:gray;
-    font-size:18px;
+.componentSubHeading {
+    color: gray;
+    font-size: 15px;
 }
 
-.blockimage{
-    height:150px;
-    width:100%;
+.blockimage {
+    height: 150px;
+    width: 100%;
+    object-fit: cover;
 }

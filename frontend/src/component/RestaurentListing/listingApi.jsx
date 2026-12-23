@@ -1,48 +1,41 @@
-import React, {Component} from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router';
+import { api } from '../../api';
 import ListingDisplay from './listingDisplay';
 import CostFilter from '../filter/costFilter';
-import CusineFilter from '../filter/cuisineFilter';
+import CuisineFilter from '../filter/cuisineFilter';
 
+const Listing = () => {
+    const { id } = useParams();
+    const [cuisine, setCuisine] = useState('');
+    const [cost, setCost] = useState('');
+    const [restListing, setRestListing] = useState(null);
+    const [error, setError] = useState('');
 
-const lurl="http://localhost:8900/restaurant?mealtype=";
+    // remembered for the Back button on the details page
+    useEffect(() => sessionStorage.setItem('type', id), [id]);
 
-class Listing extends Component{
-    constructor(props){
-        super(props)
+    useEffect(() => {
+        let current = true; // ignore answers that arrive after the filters changed
+        const [lcost, hcost] = cost ? cost.split(',') : [];
+        api.listRestaurants(id, { cuisine, lcost, hcost })
+            .then((data) => current && (setRestListing(data), setError('')))
+            .catch((err) => current && (setRestListing([]), setError(err.message)));
+        return () => { current = false; };
+    }, [id, cuisine, cost]);
 
-        this.state={
-            restListing:''
-        }
-    }
-
-    setDataPerFilter(sortedData){
-        this.setState({restListing:sortedData})
-    }
-
-    render(){
-        console.log(this.props.match.params.id)
-        return(
-            <div>
-                <div className="row">
-                    <div className="col-md-2">
-                    <CusineFilter mealIdNumber={this.props.match.params.id} restpercuisine={(data) => {this.setDataPerFilter(data)}}/>
-                        <CostFilter restpercost={(data) => {this.setDataPerFilter(data)}} mealIdNumber={this.props.match.params.id}/>
-                    </div>
-                    <div className="col-md-10">
-                        <ListingDisplay restdata={this.state.restListing}/>
-                    </div>
-                </div>
+    return (
+        <div className="row">
+            <div className="col-md-2">
+                <CuisineFilter value={cuisine} onChange={setCuisine} />
+                <CostFilter value={cost} onChange={setCost} />
             </div>
-        )
-    }
-
-    componentDidMount(){
-        var mealId=this.props.match.params.id;
-        sessionStorage.setItem('type',mealId);
-        axios.get(`${lurl}${mealId}`)
-        .then((response) => {this.setState({restListing:response.data})})
-    }
-}
+            <div className="col-md-10">
+                {error && <div className="alert alert-danger">{error}</div>}
+                <ListingDisplay restdata={restListing} />
+            </div>
+        </div>
+    );
+};
 
 export default Listing;

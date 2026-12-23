@@ -1,91 +1,49 @@
-/*
-import React,{Component} from 'react';
-import {Link} from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { getName, getToken } from '../session';
 
+// useLocation re-renders the header on every navigation, so login and logout show at once
 const Header = () => {
-    return(
-        <nav className="navbar navbar-inverse">
+    const { pathname } = useLocation();
+    const [openOn, setOpenOn] = useState(null); // page on which the mobile menu was opened
+    const open = openOn === pathname;
+
+    const item = (to, label) => (
+        <li className="nav-item">
+            <NavLink to={to} end className="nav-link" onClick={() => setOpenOn(null)}>{label}</NavLink>
+        </li>
+    );
+
+    return (
+        <nav className="navbar navbar-expand-md navbar-dark bg-dark rounded mb-2">
             <div className="container-fluid">
-                <div className="navbar-header">
-                <button type="button" className="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
-                    <span className="icon-bar"></span>
-                    <span className="icon-bar"></span>
-                    <span className="icon-bar"></span>
-                </button>
                 <Link to="/" className="navbar-brand">Edumato</Link>
-                </div>
-                <div className="collapse navbar-collapse" id="myNavbar">
-                <ul className="nav navbar-nav">
-                    <li ><Link to="/">Home</Link></li>
-                    <li><Link to="/vieworder">Booking</Link></li>
-                </ul>
-                <ul class="nav navbar-nav navbar-right">
-                    <li><Link to="/register"><span class="glyphicon glyphicon-user"></span> Sign Up</Link></li>
-                    <li><Link to="/login"><span class="glyphicon glyphicon-log-in"></span> Login</Link></li>
-                </ul>
+                <button type="button" className="navbar-toggler" aria-label="Toggle menu" aria-expanded={open}
+                    onClick={() => setOpenOn(open ? null : pathname)}>
+                    <span className="navbar-toggler-icon"></span>
+                </button>
+                <div className={`collapse navbar-collapse ${open ? 'show' : ''}`}>
+                    <ul className="navbar-nav me-auto">
+                        {item('/', 'Home')}
+                        {item('/vieworder', 'Booking')}
+                    </ul>
+                    <ul className="navbar-nav">
+                        {getToken() ? (
+                            <>
+                                <li className="nav-item"><span className="nav-link me-md-3">Welcome {getName()}</span></li>
+                                {item('/profile', 'Profile')}
+                            </>
+                        ) : (
+                            <>
+                                {item('/register', 'Sign Up')}
+                                {item('/login', 'Login')}
+                            </>
+                        )}
+                    </ul>
                 </div>
             </div>
         </nav>
-    )
-}
-
-export default Header;
-*/
-
-import React,{Component} from 'react';
-import {Link} from 'react-router-dom';
-
-class Header extends Component{
-    constructor(){
-        super()
-
-        this.state={
-            username:''
-        }
-    }
-
-    conditional_menu = () => {
-        if(sessionStorage.getItem('ltk')===null||sessionStorage.getItem('ltk')===undefined){
-            return(
-                <ul className="nav navbar-nav navbar-right">
-                    <li><Link to="/register"><span className="glyphicon glyphicon-user"></span> Sign Up</Link></li>
-                    <li><Link to="/login"><span className="glyphicon glyphicon-log-in"></span> Login</Link></li>
-                </ul>
-            )
-        }else{
-            return(
-                <ul class="nav navbar-nav navbar-right">
-                    <li><a href=''>Welcome {sessionStorage.getItem('name')}</a></li>
-                    <li><Link to="/profile"><span className="glyphicon glyphicon-user"></span> Profile</Link></li>
-                </ul>
-            )
-        }
-    }
-    render(){
-        return(
-            <nav className="navbar navbar-inverse">
-            <div className="container-fluid">
-                <div className="navbar-header">
-                <button type="button" className="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
-                    <span className="icon-bar"></span>
-                    <span className="icon-bar"></span>
-                    <span className="icon-bar"></span>
-                </button>
-                <Link to="/" className="navbar-brand">Edumato</Link>
-                </div>
-                <div className="collapse navbar-collapse" id="myNavbar">
-                <ul className="nav navbar-nav">
-                    <li ><Link to="/">Home</Link></li>
-                    <li><Link to="/vieworder">Booking</Link></li>
-                </ul>
-                <ul>
-                    {this.conditional_menu()}
-                </ul>
-                </div>
-            </div>
-            </nav>
-        )
-    }
-}
+    );
+};
 
 export default Header;

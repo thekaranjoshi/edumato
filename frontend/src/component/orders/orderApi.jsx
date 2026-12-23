@@ -1,31 +1,30 @@
-import React,{Component} from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router';
+import { api } from '../../api';
+import { getToken } from '../../session';
 import OrderView from './orderDisplay';
 
-const url ="http://localhost:8900/orders";
+const Booking = () => {
+    const navigate = useNavigate();
+    const [booking, setBooking] = useState([]);
+    const [error, setError] = useState('');
 
-class Booking extends Component{
-    constructor(){
-        super()
+    useEffect(() => {
+        if (!getToken()) return;
+        api.getOrders().then(setBooking).catch((err) => {
+            if (err.status === 401) navigate('/login');
+            else setError(err.message);
+        });
+    }, [navigate]);
 
-        this.state={
-            booking:''
-        }
-    }
+    if (!getToken()) return <Navigate to="/login" replace />;
 
-    render(){
-        return(
-            <div className="container">
-                <OrderView orderdata={this.state.booking}/>
-            </div>
-        )
-    }
-
-    async componentDidMount(){
-        const response = await  axios.get(`${url}`)
-        this.setState({booking:response.data})
-    }
-
-}
+    return (
+        <div>
+            {error && <div className="alert alert-danger">{error}</div>}
+            <OrderView orderdata={booking} />
+        </div>
+    );
+};
 
 export default Booking;

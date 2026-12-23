@@ -1,5 +1,7 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import './app.css';
 import Routing from './component/Routing';
 
-ReactDOM.render(<Routing/>,document.getElementById('root'));
+createRoot(document.getElementById('root')).render(<Routing />);

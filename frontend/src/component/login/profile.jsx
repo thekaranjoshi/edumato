@@ -1,56 +1,46 @@
-import React,{Component} from 'react';
+import React, { useEffect, useState } from 'react';
+import { Navigate, useNavigate } from 'react-router';
+import { api } from '../../api';
+import { endSession, getToken } from '../../session';
 
-const url = "http://localhost:8900/userInfo"
+const Profile = () => {
+    const navigate = useNavigate();
+    const [user, setUser] = useState(null);
+    const [error, setError] = useState('');
 
-class Profile extends Component{
-    constructor(){
-        super()
+    useEffect(() => {
+        if (!getToken()) return;
+        api.getUserInfo().then(setUser).catch((err) => {
+            if (err.status === 401) navigate('/login');
+            else setError(err.message);
+        });
+    }, [navigate]);
 
-        this.state={
-            user:''
-        }
-    }
+    if (!getToken()) return <Navigate to="/login" replace />;
 
-    handleLogout=() => {
-        sessionStorage.removeItem('ltk')
-        this.props.history.push('/login')
-    }
-    render(){
-        if(sessionStorage.getItem('ltk') ==null){
-            this.props.history.push('/login')
-        }
-        sessionStorage.setItem('rtk',this.state.user.role)
-        return(
-           <div className="panel panel-primary">
-               <div className="panel-heading">
-                   <h3>User Profile</h3>
-                </div>
-                <div className="panel-body">
-                    <h1>Hi {this.state.user.name}</h1>
-                    <h2>Your Email id is {this.state.user.email}</h2>
-                    <h2>Your Role is {this.state.user.role}</h2>
-                </div>
-                <button className="btn btn-danger" onClick={this.handleLogout}>
-                    LogOut
-                </button>
-           </div>
-        )
-    }
+    const handleLogout = () => {
+        endSession();
+        navigate('/login');
+    };
 
-    componentDidMount(){
-        fetch(url,{
-            method:'GET',
-            headers:{
-                'x-access-token':sessionStorage.getItem('ltk')
-            }
-        })
-        .then((res) =>  res.json())
-        .then((data) => {
-            this.setState({
-                user:data
-            })
-        })
-    }
-}
+    return (
+        <div className="panel panel-primary">
+            <div className="panel-heading">
+                <h3>User Profile</h3>
+            </div>
+            <div className="panel-body">
+                {error && <div className="alert alert-danger">{error}</div>}
+                {user && (
+                    <>
+                        <h2>Hi {user.name}</h2>
+                        <h5>Your Email id is {user.email}</h5>
+                        <h5>Your Role is {user.role}</h5>
+                    </>
+                )}
+                <button type="button" className="btn btn-danger mt-3" onClick={handleLogout}>LogOut</button>
+            </div>
+        </div>
+    );
+};
 
 export default Profile;

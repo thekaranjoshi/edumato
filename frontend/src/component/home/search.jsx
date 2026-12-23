@@ -1,94 +1,49 @@
-import React,{Component} from 'react';
+import React, { useEffect, useState } from 'react';
+import { api } from '../../api';
 import './search.css';
 
-const lurl = "http://localhost:8900/location";
-const Rurl = "http://localhost:8900/restaurant?city="
+const Search = ({ restid }) => {
+    const [location, setLocation] = useState([]);
+    const [restaurents, setRestaurents] = useState([]);
+    const [error, setError] = useState('');
 
-class Search extends Component{
-    constructor(){
-        super()
+    useEffect(() => {
+        api.getLocations().then(setLocation).catch((err) => setError(err.message));
+    }, []);
 
-        this.state={
-            title:"Find the best restaurants,cafes, bars",
-            location:'',
-            restaurents:''
-        }
-    }
+    // one entry per city
+    const cities = [...new Map(location.map((item) => [item.city, item.city_name])).entries()];
 
-    renderCity=(data)=>{
-        if(data){
-            return data.map((item) => {
-                return(
-                    <option value={item.city}>
-                       {item.city_name}-{item.name}
-                    </option>
-                )
-            })
-        }
-    }
+    const handleCity = (event) => {
+        const city = event.target.value;
+        setRestaurents([]);
+        if (city) api.getRestaurants({ city }).then(setRestaurents).catch((err) => setError(err.message));
+    };
 
-    renderRestaurents=(data)=>{
-        if(data){
-            return data.map((item) => {
-                return(
-                    <option value={item._id}>
-                       {item.name}|{item.locality}
-                    </option>
-                )
-            })
-        }
-    }
+    const handleRestaurent = (event) => {
+        if (event.target.value) restid(event.target.value);
+    };
 
-    handleCity=(event)=>{
-        console.log(event.target.value)
-        fetch(`${Rurl}${event.target.value}`,{method:'GET'})
-        .then((res) => res.json())
-        .then((data) => {
-            this.setState({restaurents:data})
-        })
-
-    }
-
-    handleRestaurent =(event) => {
-        console.log(event.target.value)
-        this.props.restid(Number(event.target.value))
-    }
-
-    render(){
-        console.log(">location>>>",this.state.location)
-        return(
-            <div className="imageContainer">
-                <div id="logo">
-                    e!
-                </div>
-                <div className="heading">
-                   {this.state.title}
-                </div>
-                <div className="locationSelector">
-                    <select className="locationDropDown"
-                    onChange={this.handleCity}>
-                      <option>------Select City------</option>
-                      {this.renderCity(this.state.location)}
-                    </select>
-                    <select className="locationDropDown" onChange={this.handleRestaurent}
->
-                      <option>------Select Restaurent------</option>
-                      {this.renderRestaurents(this.state.restaurents)}
-                    </select>
-                   
-                </div>
+    return (
+        <div className="imageContainer"
+            style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/food-wallpaper.svg)` }}>
+            <div id="logo">e!</div>
+            <div className="heading">Find the best restaurants, cafes, bars</div>
+            <div className="locationSelector">
+                <select className="locationDropDown" aria-label="Select city" onChange={handleCity}>
+                    <option value="">------Select City------</option>
+                    {cities.map(([city, name]) => <option key={city} value={city}>{name}</option>)}
+                </select>
+                <select className="locationDropDown" aria-label="Select restaurant" value="" onChange={handleRestaurent}>
+                    <option value="">------Select Restaurant------</option>
+                    {restaurents.map((item) => (
+                        <option key={item._id} value={item._id}>{item.name} | {item.locality}</option>
+                    ))}
+                </select>
             </div>
-        )
-    }
+            {error && <div className="alert alert-danger text-center">{error}</div>}
+        </div>
+    );
+};
 
-    componentDidMount(){
-        fetch(lurl,{method:'GET'})
-        .then((res) => res.json())
-        .then((data) => {
-            this.setState({location:data})
-        })
-    }
-}
-
-
-export default Search
+export default Search;

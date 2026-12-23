@@ -1,51 +1,47 @@
-
-.imageContainer{
-    background:url('/images/food-wallpaper.png');
-    border-style:solid;
-    border-color:white;
-    border-width:30px;
+.imageContainer {
+    border: clamp(8px, 2.5vw, 30px) solid white;
+    background-color: #231a2e;
+    background-position: center;
     background-repeat: no-repeat;
-    background-size:cover;
+    background-size: cover;
 }
 
-#logo{
-    text-align:center;
-    color:red;
-    font-weight:bold;
-    font-size:90px;
-    background:white;
-    height:120px;
-    width:120px;
-    margin:auto;
-    border-radius:50%;
-    margin-top:80px;
-    margin-bottom: 80px;
+#logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: red;
+    font-weight: bold;
+    font-size: 70px;
+    background: white;
+    height: 120px;
+    width: 120px;
+    margin: clamp(24px, 6vw, 80px) auto;
+    border-radius: 50%;
 }
 
-.heading{
-    text-align:center;
-    color:white;
-    font-size:36px;
+.heading {
+    text-align: center;
+    color: white;
+    font-size: clamp(24px, 4vw, 36px);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, .7);
+    padding: 0 12px;
 }
 
-.locationSelector{
-    margin-top:20px;
-    margin-bottom:40px;
-    text-align:center;
+.locationSelector {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px 12px 40px;
 }
 
-.locationDropDown{
-    width:250px;
-    height:60px;
-    border-radius:2%;
-    font-size:20px;
-    border:none;
-}
-
-.restinput{
-    width:400px;
-    height:60px;
-    border-radius:2%;
-    font-size:20px;
-    border:none;
+.locationDropDown {
+    width: 280px;
+    max-width: 100%;
+    height: 60px;
+    border-radius: 4px;
+    font-size: 18px;
+    border: none;
+    padding: 0 8px;
 }

@@ -1,0 +1,39 @@
+body {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Bootstrap 3 style panels, as in the original design */
+.panel {
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.panel-primary {
+    border-color: #337ab7;
+}
+
+.panel-heading {
+    padding: 10px 15px;
+    color: #fff;
+    background: #337ab7;
+}
+
+.panel-body {
+    padding: 15px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.demo-note {
+    text-align: center;
+    font-size: 13px;
+    color: #664d03;
+    background: #fff3cd;
+    border-radius: 4px;
+    padding: 4px 8px;
+    margin-bottom: 10px;
+}

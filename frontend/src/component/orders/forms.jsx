@@ -1,107 +1,83 @@
-import React,{Component} from 'react';
-import axios from 'axios';
-import {Link} from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { api } from '../../api';
+import { getName, getToken } from '../../session';
 
-const url = "http://localhost:8900/restaurantDetails";
-const burl = "http://localhost:8900/placeorder";
+const PlaceOrder = () => {
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const [restName, setRestName] = useState('');
+    const [form, setForm] = useState({ phone: '', address: '', person: '1' });
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
 
-class PlaceOrder extends Component{
-    constructor(){
-        super()
+    useEffect(() => {
+        api.getRestaurant(id)
+            .then((rest) => (rest ? setRestName(rest.name) : setError('Restaurant not found')))
+            .catch((err) => setError(err.message));
+    }, [id]);
 
-        this.state={
-            order_id:Math.floor(Math.random()*10000),
-            rest_name:'',
-            name:sessionStorage.getItem('name'),
-            phone:'',
-            address:'',
-            person:1
+    if (!getToken()) return <Navigate to="/login" replace />;
+
+    const handleChange = (event) => {
+        setForm({ ...form, [event.target.name]: event.target.value });
+        setError('');
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        const phone = form.phone.trim();
+        if (!/^\+?[0-9 -]{7,20}$/.test(phone) || phone.replace(/\D/g, '').length < 7) {
+            return setError('Enter a valid phone number');
         }
-    }
-
-    componentDidMount(){
-        let restid = this.props.match.params.id
-        axios.get(`${url}/${restid}`)
-        .then((response) => {this.setState({rest_name:response.data[0].name})})
-    }
-    handleChangePhone = (event) => {
-        this.setState({phone:event.target.value})
-    }
-    handleChangeAddress = (event) => {
-        this.setState({address:event.target.value})
-    }
-    handleChangePerson = (event) => {
-        this.setState({person:event.target.value})
-    }
-    handleSubmit = () => {
-        var data={
-            "_id":this.state.order_id,
-            "rest_id":this.state.rest_name,
-            "name": this.state.name,
-            "phone": this.state.phone,
-            "address": this.state.address,
-            "person":this.state.person
+        if (form.address.trim().length < 5) return setError('Enter your address');
+        setBusy(true);
+        try {
+            await api.placeOrder({ rest_id: id, phone, address: form.address.trim(), person: Number(form.person) });
+            navigate('/vieworder');
+        } catch (err) {
+            setBusy(false);
+            setError(err.message);
+            if (err.status === 401) navigate('/login');
         }
+    };
 
-        fetch(burl,{
-            method:'POST',
-            headers:{
-                'Accept':'application/json',
-                'Content-Type':'application/json'
-            },
-            body:JSON.stringify(data)
-        })
-        .then((this.props.history.push('/vieworder')))
-    }
-    render(){
-        return(
-            <div className="container">
-                <div className="panel panel-primary">
-                    <div className="panel-heading">
-                        <h4>Place Booking</h4>
-                    </div>
-                    <div className="panel-body">
-                        <div className="form-group">
-                            <label className="control-label">Order_id</label>
-                            <input type="text" name="order_id" readOnly className="form-control" value={this.state.order_id}/>
-                        </div>
-                        <div className="form-group">
-                            <label className="control-label">Restaurent Name</label>
-                            <input type="text" name="rest_name" readOnly className="form-control" value={this.state.rest_name}/>
-                        </div>
-                        <div className="form-group">
-                            <label className="control-label">User Name</label>
-                            <input type="text" name="name"  readOnly className="form-control" value={this.state.name} />
-                        </div>
-                        <div className="form-group">
-                            <label className="control-label">Phone</label>
-                            <input type="text" name="phone"  className="form-control" value={this.state.phone} onChange={this.handleChangePhone}/>
-                        </div>
-                        <div className="form-group">
-                            <label className="control-label">Address</label>
-                            <input type="text" name="address"  className="form-control" value={this.state.address}
-                            onChange={this.handleChangeAddress}/>
-                        </div>
-                        <div className="form-group">
-                            <label className="control-label">No. Of Person</label>
-                            <select name="person" value={this.state.person}
-                            className="form-control" onChange={this.handleChangePerson}>
-                                <option value="1">1</option>
-                                <option value="2">2</option>
-                                <option value="3">3</option>
-                                <option value="4">4</option>
-                            </select>
-                        </div>
-                        <Link to={`/rest/${this.props.match.params.id}`} className="btn btn-danger">Cancel</Link> &nbsp;
-                        <Link className="btn btn-success" onClick={this.handleSubmit}>
-                            Submit
-                        </Link>
-                    </div>
-                </div>
-                
+    return (
+        <div className="panel panel-primary">
+            <div className="panel-heading">
+                <h4>Place Booking</h4>
             </div>
-        )
-    }
-}
+            <form className="panel-body" onSubmit={handleSubmit} noValidate>
+                <div className="form-group">
+                    <label className="form-label" htmlFor="rest_name">Restaurant Name</label>
+                    <input id="rest_name" type="text" readOnly className="form-control" value={restName} />
+                </div>
+                <div className="form-group">
+                    <label className="form-label" htmlFor="name">User Name</label>
+                    <input id="name" type="text" readOnly className="form-control" value={getName() || ''} />
+                </div>
+                <div className="form-group">
+                    <label className="form-label" htmlFor="phone">Phone</label>
+                    <input id="phone" type="tel" name="phone" maxLength="20" className="form-control"
+                        value={form.phone} onChange={handleChange} />
+                </div>
+                <div className="form-group">
+                    <label className="form-label" htmlFor="address">Address</label>
+                    <input id="address" type="text" name="address" maxLength="200" className="form-control"
+                        value={form.address} onChange={handleChange} />
+                </div>
+                <div className="form-group">
+                    <label className="form-label" htmlFor="person">No. Of Person</label>
+                    <select id="person" name="person" value={form.person} className="form-select" onChange={handleChange}>
+                        {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                </div>
+                {error && <div className="alert alert-danger">{error}</div>}
+                <Link to={`/rest/${id}`} className="btn btn-danger me-2">Cancel</Link>
+                <button type="submit" className="btn btn-success" disabled={busy || !restName}>Submit</button>
+            </form>
+        </div>
+    );
+};
 
 export default PlaceOrder;

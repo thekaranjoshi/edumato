@@ -1,5 +1,6 @@
 import React from 'react';
-import {BrowserRouter, Route} from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router';
+import { DEMO } from '../api';
 import Home from './home/home';
 import Header from './Header';
 import ListingApi from './RestaurentListing/listingApi';
@@ -9,25 +10,27 @@ import Order from './orders/orderApi';
 import Login from './login/login';
 import Register from './register/register';
 import ProfileComponent from './login/profile';
-import Admin from './admin/admin'
+import Admin from './admin/admin';
 
-const Routing = () => {
-    return(
-        <BrowserRouter>
-            <div>
-                <Header/>
-                <Route exact path="/" component={Home}></Route>
-                <Route exact path="/list/:id" component={ListingApi}></Route>
-                <Route exact path="/rest/:id" component={RestaurentDetails}></Route>
-                <Route exact path="/order/:id" component={Form}></Route>
-                <Route exact path="/vieworder" component={Order}></Route>
-                <Route exact path="/profile" component={ProfileComponent}/>
-                <Route exact path="/login" component={Login}></Route>
-                <Route exact path="/register" component={Register}></Route>
-                <Route exact path="/admin" component={Admin}></Route>
-            </div>
-        </BrowserRouter>
-    )
-}
+const Routing = () => (
+    <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
+        <div>
+            <Header />
+            {DEMO && <div className="demo-note">Demo mode: data stays in your browser</div>}
+            <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/list/:id" element={<ListingApi />} />
+                <Route path="/rest/:id" element={<RestaurentDetails />} />
+                <Route path="/order/:id" element={<Form />} />
+                <Route path="/vieworder" element={<Order />} />
+                <Route path="/profile" element={<ProfileComponent />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/admin" element={<Admin />} />
+                <Route path="*" element={<Home />} />
+            </Routes>
+        </div>
+    </BrowserRouter>
+);
 
-export default Routing
+export default Routing;

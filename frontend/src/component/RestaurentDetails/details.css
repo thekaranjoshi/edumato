@@ -1,0 +1,7 @@
+.details-carousel img {
+    display: block;
+    width: 100%;
+    height: clamp(200px, 45vw, 400px);
+    object-fit: contain;
+    background-color: #231a2e;
+}

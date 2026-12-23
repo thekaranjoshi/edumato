@@ -1,32 +1,14 @@
 import React from 'react';
 
-const OrderView = (props) => {
-
-    const renderTable =  ({orderdata}) => {
-        if(orderdata){
-            return orderdata.map((item) => {
-                return(
-                    <tr>
-                        <td>{item._id}</td>
-                        <td>{item.rest_id}</td>
-                        <td>{item.name}</td>
-                        <td>{item.phone}</td>
-                        <td>{item.person}</td>
-                        <td>Placed</td>
-                    </tr>
-                )
-            })
-        }
-    }
-
-    return(
-        <div>
-            <center><h3>Booking List</h3></center>
-            <table className="table table-responsive">
+const OrderView = ({ orderdata }) => (
+    <div>
+        <h3 className="text-center">Booking List</h3>
+        <div className="table-responsive">
+            <table className="table">
                 <thead>
                     <tr>
                         <th>Order Id</th>
-                        <th>Rest Name</th>
+                        <th>Restaurant</th>
                         <th>Name</th>
                         <th>Phone</th>
                         <th>Person</th>
@@ -34,11 +16,23 @@ const OrderView = (props) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {renderTable(props)}
+                    {orderdata.map((item) => (
+                        <tr key={item._id}>
+                            <td>{item._id}</td>
+                            <td>{item.rest_name}</td>
+                            <td>{item.name}</td>
+                            <td>{item.phone}</td>
+                            <td>{item.person}</td>
+                            <td>{item.status}</td>
+                        </tr>
+                    ))}
+                    {orderdata.length === 0 && (
+                        <tr><td colSpan="6" className="text-center text-muted">No bookings yet</td></tr>
+                    )}
                 </tbody>
             </table>
         </div>
-    )
-}
+    </div>
+);
 
 export default OrderView;

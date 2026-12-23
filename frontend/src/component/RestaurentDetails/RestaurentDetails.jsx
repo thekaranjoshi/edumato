@@ -1,134 +1,105 @@
- import React,{Component} from 'react';
- import axios from 'axios';
- import {Link} from 'react-router-dom';
- import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
- import 'react-tabs/style/react-tabs.css';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
+import 'react-tabs/style/react-tabs.css';
+import { api } from '../../api';
+import { asset } from '../../asset';
+import { getToken } from '../../session';
+import './details.css';
 
- const url = "http://localhost:8900/restaurantDetails";
+const Carousel = ({ images }) => {
+    const [index, setIndex] = useState(0);
+    const move = (step) => setIndex((index + step + images.length) % images.length);
 
- class RestaurentDetails extends Component {
-     constructor(props){
-         super(props)
-
-         this.state={
-             rest:{
-                 "Cuisine":[
-                     {"name":""},
-                     {"name":""}
-                 ]
-             }
-         }
-     }
-
-     onBack = () => {
-         let mealid= sessionStorage.getItem('type');
-         this.props.history.push(`/list/${mealid}`)
-     }
-
-     onClick = () => {
-         if(sessionStorage.getItem('ltk')===null||sessionStorage.getItem('ltk')===undefined){
-             this.props.history.push(`/login`)
-         }else{
-             this.props.history.push(`/order/${this.props.match.params.id}`)
-         }
-     }
-
-     render(){
-         var {rest} = this.state;
-         return(
-             <div className="container">
-                 <div className="panel panel-primary">
-                    <div className="panel-heading">
-                        <h2>{rest.name}</h2>
+    return (
+        <div className="carousel slide details-carousel">
+            <div className="carousel-indicators">
+                {images.map((src, i) => (
+                    <button type="button" key={src} data-bs-target="" className={i === index ? 'active' : ''}
+                        aria-label={`Picture ${i + 1}`} onClick={() => setIndex(i)} />
+                ))}
+            </div>
+            <div className="carousel-inner">
+                {images.map((src, i) => (
+                    <div className={`carousel-item ${i === index ? 'active' : ''}`} key={src}>
+                        <img src={src} alt="" />
                     </div>
-                    <div className="panel-body">
-                        <div className="row">
-                            <div className="col-md-12">
-                            <div id="myCarousel" class="carousel slide" data-ride="carousel">
+                ))}
+            </div>
+            <button type="button" className="carousel-control-prev" onClick={() => move(-1)}>
+                <span className="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span className="visually-hidden">Previous</span>
+            </button>
+            <button type="button" className="carousel-control-next" onClick={() => move(1)}>
+                <span className="carousel-control-next-icon" aria-hidden="true"></span>
+                <span className="visually-hidden">Next</span>
+            </button>
+        </div>
+    );
+};
 
-                                <ol class="carousel-indicators">
-                                    <li data-target="#myCarousel" data-slide-to="0" class="active"></li>
-                                    <li data-target="#myCarousel" data-slide-to="1"></li>
-                                    <li data-target="#myCarousel" data-slide-to="2"></li>
-                                </ol>
+const RestaurentDetails = () => {
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const [rest, setRest] = useState(undefined);
+    const [error, setError] = useState('');
 
-                                <div class="carousel-inner">
-                                    <div class="item active">
-                                    <img src={rest.thumb}/>
-                                    </div>
+    useEffect(() => {
+        api.getRestaurant(id).then(setRest).catch((err) => { setError(err.message); setRest(null); });
+    }, [id]);
 
-                                    <div class="item">
-                                    <img src={rest.thumb}/>
-                                    </div>
+    const onBack = () => {
+        const mealid = sessionStorage.getItem('type');
+        navigate(mealid ? `/list/${mealid}` : '/');
+    };
 
-                                    <div class="item">
-                                    <img src={rest.thumb}/>
-                                    </div>
-                                </div>
+    const onClick = () => navigate(getToken() ? `/order/${id}` : '/login');
 
+    if (rest === undefined) {
+        return <div className="text-center p-5"><img src={asset('images/loader.svg')} alt="Loading" /></div>;
+    }
+    if (rest === null) {
+        return <div className="alert alert-warning">{error || 'Restaurant not found'}</div>;
+    }
 
-                                <a class="left carousel-control" href="#myCarousel" data-slide="prev">
-                                    <span class="glyphicon glyphicon-chevron-left"></span>
-                                    <span class="sr-only">Previous</span>
-                                </a>
-                                <a class="right carousel-control" href="#myCarousel" data-slide="next">
-                                    <span class="glyphicon glyphicon-chevron-right"></span>
-                                    <span class="sr-only">Next</span>
-                                </a>
-                                </div>
-                                
-                            </div>
-                            <div className="col-md-12">
-                                <h3>{rest.name}</h3>
-                                <h4>{rest.locality}</h4>
-                                <h4>{rest.address}</h4>
-                            </div>
-                        </div>
-                        <br/>
-                        <div>
-                            <Tabs>
-                                <TabList>
-                                    <Tab>Overview</Tab>
-                                    <Tab>Contact</Tab>
-                                </TabList>
-                                <TabPanel>
-                                    <div>
-                                        <div>About This Place</div>
-                                        <br/>
-                                        <div>Cuisine</div>
-                                        <div>{rest.Cuisine[0].name} | {rest.Cuisine[1].name}</div>
-                                        <div>Cost For 2 :  Rs. {rest.cost}</div>
-                                    </div>
-                                </TabPanel>
-                                <TabPanel>
-                                <div>
-                                        <div>Contact</div>
-                                        <br/>
-                                        <div>Phone</div>
-                                        <div>465465436456 </div>
-                                        <div>Locality :  {rest.locality}</div>
-                                    </div>
-                                </TabPanel>
-                            </Tabs>
-                        </div>
-                        <br/><br/>
-                        <div>
-                            <Link className="btn btn-danger btn-lg" onClick={this.onBack}>Back</Link>
-                            &nbsp;
-                            <Link className="btn btn-success btn-lg" onClick={this.onClick}>Place Order</Link>
-                        </div>
-                    </div>
-                 </div>
-                 
-             </div>
-         )
-     }
+    return (
+        <div className="panel panel-primary">
+            <div className="panel-heading">
+                <h2>{rest.name}</h2>
+            </div>
+            <div className="panel-body">
+                <Carousel key={rest._id}
+                    images={[rest.thumb, 'images/gallery/interior.svg', 'images/gallery/table.svg'].map(asset)} />
+                <h3 className="mt-3">{rest.name}</h3>
+                <h5>{rest.locality}</h5>
+                <h5>{rest.address}</h5>
+                <Tabs className="mt-3">
+                    <TabList>
+                        <Tab>Overview</Tab>
+                        <Tab>Contact</Tab>
+                    </TabList>
+                    <TabPanel>
+                        <div>About This Place</div>
+                        <br />
+                        <div>Cuisine</div>
+                        <div>{rest.cuisine.map((c) => c.name).join(' | ')}</div>
+                        <div>Cost For 2 : Rs. {rest.cost}</div>
+                    </TabPanel>
+                    <TabPanel>
+                        <div>Contact</div>
+                        <br />
+                        <div>Phone</div>
+                        <div>{rest.contact_number}</div>
+                        <div>Locality : {rest.locality}</div>
+                    </TabPanel>
+                </Tabs>
+                <div className="mt-4">
+                    <button type="button" className="btn btn-danger btn-lg me-2" onClick={onBack}>Back</button>
+                    <button type="button" className="btn btn-success btn-lg" onClick={onClick}>Place Order</button>
+                </div>
+            </div>
+        </div>
+    );
+};
 
-     componentDidMount(){
-         let restid=this.props.match.params.id;
-         axios.get(`${url}/${restid}`)
-         .then((response) => { this.setState({rest:response.data[0]})})
-     }
- }
-
- export default RestaurentDetails;
+export default RestaurentDetails;
